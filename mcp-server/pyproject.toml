@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pypikchr-mcp"
+version = "1.0.0"
+description = "MCP server that exposes PyPikchr rendering and Pikchr language reference to LLM agents."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "0BSD" }
+authors = [{ name = "PyPikchr contributors" }]
+keywords = ["pikchr", "mcp", "model-context-protocol", "diagram", "svg", "llm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Zero-Clause BSD (0BSD)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "pypikchr>=1.0",
+    "mcp[cli]>=1.0",
+]
+
+[project.scripts]
+pypikchr-mcp = "pypikchr_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["pypikchr_mcp*"]

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.2.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "pypikchr"
+version = "1.0.0"
+description = "Pythonic bindings for Pikchr — a PIC-like diagram markup language that renders to SVG."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "0BSD" }
+authors = [{ name = "PyPikchr contributors" }]
+keywords = ["pikchr", "diagram", "svg", "pic", "markup"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Zero-Clause BSD (0BSD)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: C++",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Text Processing :: Markup",
+]
+
+[project.urls]
+Homepage = "https://pikchr.org"
+Repository = "https://github.com/example/pypikchr"
+
+[project.scripts]
+pypikchr = "pypikchr.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.scikit-build]
+minimum-version = "0.10"
+build-dir = "build/{wheel_tag}"
+cmake.version = ">=3.20"
+wheel.py-api = "cp313"
+wheel.packages = ["pypikchr"]
+
+[tool.scikit-build.cmake.define]
+CMAKE_CXX_STANDARD = "20"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
