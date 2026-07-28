@@ -64,9 +64,10 @@ pip wheel .
 ```
 
 The pre-generated `pikchr.c` and `pikchr.h` are vendored under `vendor/`,
-so no parser-generator or version-stamper runs at build time — CMake
-just compiles `vendor/pikchr.c` together with `src/pypikchr_ext.cpp`
-into a nanobind module.
+so no parser-generator or version-stamper runs at build time. CMake
+fetches nanobind via `FetchContent` (pinned to a tag — override with
+`-DNANOBIND_GIT_TAG=...`) and compiles `vendor/pikchr.c` together with
+`src/pypikchr_ext.cpp` into a single nanobind module.
 
 The `.pyi` type stub and `py.typed` marker are emitted by
 `nanobind.stubgen` against the freshly built module and installed into

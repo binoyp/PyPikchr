@@ -1,0 +1,48 @@
+[
+  {
+    "label": "pypikchr: configure (VS 2022)",
+    "command": "cmake",
+    "args": [
+      "-S",
+      ".",
+      "-B",
+      "build/verify",
+      "-G",
+      "\"Visual Studio 17 2022\""
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  },
+  {
+    "label": "pypikchr: build stub (_pikchr_ext.pyi)",
+    "command": "cmake",
+    "args": [
+      "--build",
+      "build/verify",
+      "--target",
+      "_pikchr_ext_stub",
+      "--config",
+      "Release"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  },
+  {
+    "label": "pypikchr: build wheel",
+    "command": "python",
+    "args": [
+      "-m",
+      "pip",
+      "wheel",
+      ".",
+      "-w",
+      "dist",
+      "--no-build-isolation",
+      "--no-deps",
+      "--config-settings=build-dir=build/verify",
+      "--config-settings=cmake.args=\"-GVisual Studio 17 2022\""
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always"
+  }
+]

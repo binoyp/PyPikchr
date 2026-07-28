@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# --- Locate Python + nanobind --------------------------------------------------
+# --- Locate Python ------------------------------------------------------------
 if(NOT DEFINED Python_EXECUTABLE AND DEFINED PYTHON_EXECUTABLE)
   set(Python_EXECUTABLE ${PYTHON_EXECUTABLE})
 endif()
@@ -14,11 +14,22 @@ find_package(Python 3.13
   REQUIRED COMPONENTS Interpreter Development.Module
   OPTIONAL_COMPONENTS Development.SABIModule)
 
-execute_process(
-  COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
-  OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE NB_DIR)
-list(APPEND CMAKE_PREFIX_PATH "${NB_DIR}")
-find_package(nanobind CONFIG REQUIRED)
+# --- Fetch nanobind -----------------------------------------------------------
+# Pulls the nanobind source tree at a pinned tag so the C++ build does not
+# depend on a pip-installed copy. (The Python module is still required at
+# build time for nanobind_add_stub below; it is declared as a build-system
+# requirement in pyproject.toml.)
+set(NANOBIND_GIT_TAG "v2.12.0" CACHE STRING
+    "Tag/branch/commit of nanobind to fetch")
+
+include(FetchContent)
+FetchContent_Declare(
+  nanobind
+  GIT_REPOSITORY https://github.com/wjakob/nanobind.git
+  GIT_TAG        ${NANOBIND_GIT_TAG}
+  GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(nanobind)
 
 # --- Build the nanobind extension ---------------------------------------------
 # pikchr.c is pre-generated (by Lemon) and self-contained; we vendor it under
@@ -64,3 +75,12 @@ install(FILES
   "${CMAKE_CURRENT_BINARY_DIR}/_pikchr_ext.pyi"
   "${CMAKE_CURRENT_BINARY_DIR}/py.typed"
   DESTINATION pypikchr)
+
+# Mirror the generated stub into the source package so editors/type-checkers
+# see it without installing the wheel.
+add_custom_command(TARGET _pikchr_ext_stub POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_BINARY_DIR}/_pikchr_ext.pyi"
+    "${CMAKE_CURRENT_BINARY_DIR}/py.typed"
+    "${CMAKE_SOURCE_DIR}/pypikchr"
+  COMMENT "Copying _pikchr_ext.pyi and py.typed to ${CMAKE_SOURCE_DIR}/pypikchr")
